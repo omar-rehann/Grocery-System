@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  password     String
+  subscription subscription?
+  orders       Order[]
+  createdAt    DateTime      @default(now())
+}
+
+model categorey {
+  id        String    @id @default(uuid())
+  name      String
+  img       String
+  imgid     String?
+  createdAt DateTime  @default(now())
+  products  product[]
+}
+
+model services {
+  id          String   @id @default(uuid())
+  icon        String
+  name        String
+  createdAt   DateTime @default(now())
+  description String
+}
+
+model subscription {
+  id        String   @id @default(uuid())
+  email     String
+  userid    String   @unique
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userid], references: [id])
+}
+
+model branch {
+  id          String      @id @default(uuid())
+  img         String
+  imgid       String?
+  name        String
+  location    String
+  phonenumber String
+  starttime   String
+  endtime     String
+  createdAt   DateTime    @default(now())
+  orders      Order[]
+}
+
+model product {
+  id         String      @id @default(uuid())
+  img        String
+  imgid      String?
+  name       String
+  price      Decimal
+  sale       Decimal
+  categoryId String
+  category   categorey   @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+  createdAt  DateTime    @default(now())
+
+  @@map("product")
+}
+
+model Order {
+  id            String   @id @default(uuid())
+  userId        String
+  branchId      String
+  subtotal      Decimal
+  discount      Decimal  @default(0)
+  tax           Decimal
+  totalPrice    Decimal
+  paymentMethod String   // Visa / Mastercard / Cash
+  cardLast4     String?
+  user          User        @relation(fields: [userId], references: [id])
+  branch        branch      @relation(fields: [branchId], references: [id])
+  items         OrderItem[]
+  createdAt     DateTime @default(now())
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+    orderId  String?
+  productId String
+  quantity  Int
+  price     Decimal
+  sale      Decimal
+  img       String?
+  category  String?
+  name      String?
+  createdAt DateTime @default(now())
+  product   product  @relation(fields: [productId], references: [id])
+    order    Order?   @relation(fields: [orderId], references: [id])  // السطر الناقص
+
+}
