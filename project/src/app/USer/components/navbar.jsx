@@ -114,17 +114,7 @@ function Navbarr() {
 
     </Nav>
 
-    <Form className="d-flex mt-3">
-      <Form.Control
-        type="search"
-        placeholder="Search Products..."
-        className="me-2"
-        aria-label="Search"
-      />
-      <Button variant="outline-success">
-        Search
-      </Button>
-    </Form>
+   
 
   </Offcanvas.Body>
 </Navbar.Offcanvas>
